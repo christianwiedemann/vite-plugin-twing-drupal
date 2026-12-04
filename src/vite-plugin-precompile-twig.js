@@ -80,7 +80,7 @@ function collectTemplatesFromDirectory(dir, filemap = {}, prefix = "") {
       ) {
         const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name
         filemap[relativePath] = readFileSync(full, "utf8")
-        const realToRoot = relative(process.cwd(), full)
+        const realToRoot = relative(process.cwd(), full).replace(/\\/g, "/")
         filemap[realToRoot] = filemap[relativePath]
       }
     }
@@ -401,7 +401,7 @@ function generateSharedEnvModule(
     .join(",\n    ")
 
   const hooksString = hooks
-    ? `import { initEnvironment } from '/${relative(cwd, hooks)}'; initEnvironment(env);`
+    ? `import { initEnvironment } from '/${relative(cwd, hooks).replace(/\\/g, "/")}'; initEnvironment(env);`
     : ""
 
   return `
@@ -418,7 +418,7 @@ function generateSharedEnvModule(
     import createSDCLoader from '/${relative(
       cwd,
       resolve(__dirname, "./loader/createSDCLoader.js")
-    )}';
+    ).replace(/\\/g, "/")}';
 
     ${decls.join("\n    ")}
     const allSources = {
